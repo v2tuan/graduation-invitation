@@ -514,16 +514,42 @@ export default function App() {
     };
   }, []);
 
+  const hasSeekedInitialRef = useRef(false);
+
   const startMusicWithFade = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !GRADUATION_CONFIG.bgMusicUrl) return;
     if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
 
+    const startAt = Number(GRADUATION_CONFIG.bgMusicStartTime) || 0;
+    const seekToStartIfNeeded = () => {
+      if (!hasSeekedInitialRef.current && startAt > 0) {
+        try {
+          if (audio.readyState >= 1) {
+            audio.currentTime = startAt;
+            hasSeekedInitialRef.current = true;
+          } else {
+            const onMeta = () => {
+              if (!hasSeekedInitialRef.current) {
+                audio.currentTime = startAt;
+                hasSeekedInitialRef.current = true;
+              }
+            };
+            audio.addEventListener('loadedmetadata', onMeta, { once: true });
+          }
+        } catch {
+          // Ignore seek errors before metadata is ready
+        }
+      }
+    };
+
+    seekToStartIfNeeded();
     audio.volume = 0;
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.then === 'function') {
       playPromise
         .then(() => {
+          seekToStartIfNeeded();
           setIsMusicPlaying(true);
           let vol = 0;
           fadeIntervalRef.current = setInterval(() => {

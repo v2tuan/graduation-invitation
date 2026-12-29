@@ -41,6 +41,7 @@ export const GRADUATION_CONFIG = {
 
   // Background Music (place any MP3 inside /public/music/ to swap)
   bgMusicUrl: '/music/canon-in-d.mp3',
+  bgMusicStartTime: 60, // Starts at 01:00 where harp + soaring Canon in D melody enters
   bgMusicTitle: 'Canon in D Major — Kevin MacLeod',
   bgMusicCredit: 'Music: "Canon in D Major" by Kevin MacLeod (incompetech.com), CC BY 4.0',
 
