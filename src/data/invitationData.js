@@ -27,17 +27,17 @@ export const GRADUATION_CONFIG = {
 
   // Ceremony Details
   ceremonyDate: 'Saturday, January 9, 2027',
-  ceremonyTime: '08:00 AM — 11:30 AM (GMT+7)', // Update exact ceremony hours if needed
+  ceremonyTime: '07:00 AM — 11:00 AM (GMT+7)',
   ceremonyVenue: 'Ho Chi Minh City University of Technology and Engineering (HCM-UTE)',
   ceremonyAddress: 'Trường Đại học Công nghệ Kỹ thuật Thành phố Hồ Chí Minh (HCM-UTE)',
   googleMapsUrl: 'https://maps.app.goo.gl/pUtUH4GihpQ5QXx77',
   googleMapsEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.485467534978!2d106.77191309999999!3d10.8506324!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752763f23816ab%3A0x282f711441b6916f!2sHCMC%20University%20of%20Technology%20and%20Engineering!5e0!3m2!1sen!2s!4v1798571877420!5m2!1sen!2s',
   arrivalNotes:
-    'Please arrive 15–20 minutes early for check-in and photos. Guest parking is available inside the HCM-UTE campus.',
+    'As auditorium seating is limited to one family member per graduate during the formal ceremony (07:00 AM – 11:00 AM), friends and colleagues are warmly encouraged to arrive toward the end of the ceremony (around 10:30 AM – 11:00 AM) so you will not have to wait outside—we can meet right on campus for photos and celebrations! Guest parking is available inside the HCM-UTE campus.',
 
   // ISO Date for live countdown & Google Calendar (GMT+7)
-  targetIsoDate: '2027-01-09T08:00:00+07:00',
+  targetIsoDate: '2027-01-09T07:00:00+07:00',
 
   // Optional personal photos: place images inside /public/images/ and set paths like '/images/portrait.jpg'
   portraitPhotoUrl: '',
@@ -48,7 +48,7 @@ export const GRADUATION_CONFIG = {
     if (typeof window !== 'undefined' && window.location?.origin) {
       return `${window.location.origin}/invitation`;
     }
-    return 'https://graduation-invitation.vercel.app/invitation';
+    return 'https://tuanvo-graduation.vercel.app/invitation';
   },
 
   // Google Apps Script Web App URL for RSVP & Public Wishes (can be overridden via VITE_GOOGLE_SCRIPT_URL)

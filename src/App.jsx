@@ -91,7 +91,7 @@ function buildGoogleCalendarUrl(config, targetIso) {
   try {
     const start = new Date(targetIso);
     if (Number.isNaN(start.getTime())) return null;
-    const end = new Date(start.getTime() + 3.5 * 60 * 60 * 1000);
+    const end = new Date(start.getTime() + 4 * 60 * 60 * 1000);
     const fmt = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
     const title = encodeURIComponent(
       `Graduation Ceremony — ${config.graduateName} (${config.universityShort} Class of ${config.graduationClass})`
@@ -992,7 +992,7 @@ export default function App() {
 
                     <div className="pt-5 border-t border-[var(--gold-border-soft)] space-y-2.5">
                       <p className="font-sans-label text-[10px] tracking-[0.2em] uppercase text-[var(--ink-primary)]">
-                        Arrival &amp; Parking Guidance
+                        Arrival &amp; Photo Session Guidance
                       </p>
                       <p className="font-serif-body text-base text-[var(--ink-muted)] leading-relaxed">
                         {GRADUATION_CONFIG.arrivalNotes}

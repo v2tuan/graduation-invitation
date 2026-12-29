@@ -7,9 +7,7 @@ function ogSiteUrlPlugin() {
     process.env.VITE_SITE_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : 'https://graduation-invitation.vercel.app')
+      : 'https://tuanvo-graduation.vercel.app')
   ).replace(/\/+$/, '')
 
   return {
