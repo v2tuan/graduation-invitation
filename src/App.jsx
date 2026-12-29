@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Calendar,
   MapPin,
@@ -11,6 +11,8 @@ import {
   X,
   Clock,
   Navigation,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   BRAND_ASSETS,
@@ -501,7 +503,55 @@ export default function App() {
   });
   const [toolbarOpen, setToolbarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const audioRef = useRef(null);
+  const fadeIntervalRef = useRef(null);
   const showHostToolbar = useMemo(() => shouldShowToolbar(), []);
+
+  useEffect(() => {
+    return () => {
+      if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
+    };
+  }, []);
+
+  const startMusicWithFade = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !GRADUATION_CONFIG.bgMusicUrl) return;
+    if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
+
+    audio.volume = 0;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          setIsMusicPlaying(true);
+          let vol = 0;
+          fadeIntervalRef.current = setInterval(() => {
+            vol = Math.min(0.38, vol + 0.04);
+            if (audioRef.current) audioRef.current.volume = vol;
+            if (vol >= 0.38) {
+              clearInterval(fadeIntervalRef.current);
+              fadeIntervalRef.current = null;
+            }
+          }, 120);
+        })
+        .catch(() => {
+          setIsMusicPlaying(false);
+        });
+    }
+  }, []);
+
+  const toggleMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isMusicPlaying) {
+      if (fadeIntervalRef.current) clearInterval(fadeIntervalRef.current);
+      audio.pause();
+      setIsMusicPlaying(false);
+    } else {
+      startMusicWithFade();
+    }
+  }, [isMusicPlaying, startMusicWithFade]);
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -568,17 +618,21 @@ export default function App() {
     }
   }, []);
 
-  const handleOpenInvitation = useCallback((targetSectionId = null) => {
-    setIsOpened(true);
-    if (targetSectionId) {
-      setTimeout(() => {
-        const el = document.getElementById(targetSectionId);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
+  const handleOpenInvitation = useCallback(
+    (targetSectionId = null) => {
+      setIsOpened(true);
+      startMusicWithFade();
+      if (targetSectionId) {
+        setTimeout(() => {
+          const el = document.getElementById(targetSectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [startMusicWithFade]
+  );
 
   const handleCalendarClick = useCallback(() => {
     const url = buildGoogleCalendarUrl(
@@ -1108,11 +1162,49 @@ export default function App() {
                   <p className="font-serif-body text-sm text-[var(--paper-parchment-75)]">
                     Ready to share via Zalo, Messenger, or Email
                   </p>
+                  {GRADUATION_CONFIG.bgMusicCredit && (
+                    <p className="mt-2 font-sans-label text-[9px] tracking-[0.08em] text-white/50">
+                      {GRADUATION_CONFIG.bgMusicCredit}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
           </footer>
         </div>
+      )}
+
+      {/* Background Music Element & Discreet Harvard-Styled Floating Toggle */}
+      {GRADUATION_CONFIG.bgMusicUrl && (
+        <>
+          <audio
+            ref={audioRef}
+            src={GRADUATION_CONFIG.bgMusicUrl}
+            loop
+            preload="auto"
+            onEnded={() => setIsMusicPlaying(false)}
+          />
+          <button
+            type="button"
+            onClick={toggleMusic}
+            aria-label={isMusicPlaying ? 'Pause background music' : 'Play background music'}
+            title={GRADUATION_CONFIG.bgMusicTitle}
+            className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 bg-[var(--ute-navy)] hover:bg-[var(--ute-regal)] text-[var(--paper-ivory)] border border-[var(--gold-border-strong)] shadow-lg font-sans-label text-[10px] tracking-[0.18em] uppercase transition-colors"
+          >
+            {isMusicPlaying ? (
+              <>
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold-champagne)] animate-pulse" />
+                <Volume2 className="w-3.5 h-3.5 text-[var(--gold-champagne)]" />
+                <span>Canon in D</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-3.5 h-3.5 text-[var(--gold-light)]" />
+                <span>Play Music</span>
+              </>
+            )}
+          </button>
+        </>
       )}
 
       {/* Host Link Switcher (visible in local dev or when ?demo=1 is added to URL) */}

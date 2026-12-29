@@ -39,6 +39,11 @@ export const GRADUATION_CONFIG = {
   // ISO Date for live countdown & Google Calendar (GMT+7)
   targetIsoDate: '2027-01-09T07:00:00+07:00',
 
+  // Background Music (place any MP3 inside /public/music/ to swap)
+  bgMusicUrl: '/music/canon-in-d.mp3',
+  bgMusicTitle: 'Canon in D Major — Kevin MacLeod',
+  bgMusicCredit: 'Music: "Canon in D Major" by Kevin MacLeod (incompetech.com), CC BY 4.0',
+
   // Optional personal photos: place images inside /public/images/ and set paths like '/images/portrait.jpg'
   portraitPhotoUrl: '',
   campusPhotoUrl: '',
