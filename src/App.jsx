@@ -5,15 +5,11 @@ import {
   Share2,
   Check,
   Copy,
-  Camera,
-  Image as ImageIcon,
-  ArrowDown,
   ExternalLink,
   Compass,
   SlidersHorizontal,
   X,
   Clock,
-  BookOpen,
   Navigation,
 } from 'lucide-react';
 import {
@@ -238,10 +234,32 @@ function InvalidGuestFallback({ attemptedSlug, onContinueGeneral }) {
 }
 
 /* ============================================================================
- * 5. COUNTDOWN DISPLAY COMPONENT
+ * 4B. HARVARD EDITORIAL DATE & COUNTDOWN PLATE (CALENDAR + COUNTDOWN UNIFIED)
  * ============================================================================ */
-function CountdownBlock({ targetIsoDate }) {
+function CeremonyDatePlate({ targetIsoDate }) {
   const [timeLeft, setTimeLeft] = useState(null);
+
+  const calendarData = useMemo(() => {
+    const dt = new Date(targetIsoDate || '2027-01-09T08:00:00+07:00');
+    const year = dt.getFullYear();
+    const month = dt.getMonth();
+    const ceremonyDay = dt.getDate();
+
+    const monthLabel = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      year: 'numeric',
+    }).format(dt);
+
+    const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
+    const mondayOffset = (firstDayOfMonth + 6) % 7; // Mon=0..Sun=6
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const cells = [];
+    for (let i = 0; i < mondayOffset; i += 1) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) cells.push(d);
+
+    return { monthLabel, ceremonyDay, cells };
+  }, [targetIsoDate]);
 
   useEffect(() => {
     if (!targetIsoDate) {
@@ -251,17 +269,12 @@ function CountdownBlock({ targetIsoDate }) {
 
     const compute = () => {
       const target = new Date(targetIsoDate).getTime();
-      const now = Date.now();
-      const diff = Math.max(0, target - now);
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
+      const diff = Math.max(0, target - Date.now());
       setTimeLeft({
-        days: String(days).padStart(2, '0'),
-        hours: String(hours).padStart(2, '0'),
-        minutes: String(minutes).padStart(2, '0'),
-        seconds: String(seconds).padStart(2, '0'),
+        days: String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0'),
+        hours: String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0'),
+        minutes: String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0'),
+        seconds: String(Math.floor((diff / 1000) % 60)).padStart(2, '0'),
       });
     };
 
@@ -270,6 +283,7 @@ function CountdownBlock({ targetIsoDate }) {
     return () => clearInterval(timer);
   }, [targetIsoDate]);
 
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const units = [
     { label: 'Days', value: timeLeft ? timeLeft.days : '--' },
     { label: 'Hours', value: timeLeft ? timeLeft.hours : '--' },
@@ -278,33 +292,95 @@ function CountdownBlock({ targetIsoDate }) {
   ];
 
   return (
-    <div className="mt-10 pt-9 border-t border-[var(--gold-border-soft)]">
-      <div className="flex items-center justify-center gap-2 mb-5">
-        <Clock className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
-        <p className="font-sans-label text-[10px] tracking-[0.24em] uppercase text-[var(--ink-muted)]">
-          Countdown to the Ceremony
-        </p>
-      </div>
-
-      <div className="grid grid-cols-4 gap-2 sm:gap-6 max-w-xl mx-auto">
-        {units.map((u) => (
-          <div
-            key={u.label}
-            className="bg-[var(--paper-ivory)] border border-[var(--gold-border-mid)] py-4 sm:py-5 px-2 text-center"
-          >
-            <div className="font-serif-display text-3xl sm:text-5xl font-medium text-[var(--ute-blue)] leading-none tabular-nums">
-              {u.value}
-            </div>
-            <div className="mt-2 font-sans-label text-[9px] sm:text-[10px] tracking-[0.2em] uppercase text-[var(--ink-muted)]">
-              {u.label}
-            </div>
+    <div className="h-full bg-[var(--paper-parchment-70)] border border-[var(--gold-border-strong)] p-1.5">
+      <div className="h-full bg-[var(--paper-ivory)] border border-[var(--gold-border-soft)] p-5 sm:p-6 flex flex-col justify-between gap-6">
+        {/* Top: Harvard Archival Monthly Calendar */}
+        <div>
+          <div className="flex items-baseline justify-between pb-3 mb-3 border-b border-[var(--gold-border-soft)]">
+            <span className="font-serif-display text-2xl text-[var(--ute-blue)] font-semibold tracking-tight">
+              {calendarData.monthLabel}
+            </span>
+            <span className="font-sans-label text-[9px] tracking-[0.22em] uppercase text-[var(--gold-accent)] font-medium">
+              Save the Date
+            </span>
           </div>
-        ))}
-      </div>
 
-      <p className="mt-5 text-center font-serif-body italic text-sm text-[var(--ink-muted)]">
-        Counting down the moments until we gather in celebration.
-      </p>
+          <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
+            {weekdays.map((day) => (
+              <div
+                key={day}
+                className="font-sans-label text-[9px] tracking-[0.14em] uppercase text-[var(--ink-muted)] py-1"
+              >
+                {day}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-y-1 text-center">
+            {calendarData.cells.map((day, idx) => {
+              const isCeremony = day === calendarData.ceremonyDay;
+              return (
+                <div
+                  key={idx}
+                  className={`h-8 flex items-center justify-center font-serif-body text-sm sm:text-base ${
+                    day === null
+                      ? ''
+                      : isCeremony
+                      ? 'w-8 mx-auto bg-[var(--ute-blue)] text-[var(--gold-champagne)] font-semibold ring-1 ring-offset-2 ring-[var(--gold-accent)]'
+                      : 'text-[var(--ink-primary)]'
+                  }`}
+                  aria-label={
+                    isCeremony
+                      ? `Ceremony Date: ${calendarData.monthLabel} ${day}`
+                      : undefined
+                  }
+                >
+                  {day ?? ''}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Ornamental Hairline Separator */}
+        <div className="flex items-center justify-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-[#B69146]/35" />
+          <span className="w-2 h-2 rotate-45 border border-[#B69146] flex items-center justify-center">
+            <span className="w-0.5 h-0.5 bg-[#ED3237]" />
+          </span>
+          <span className="h-px flex-1 bg-[#B69146]/35" />
+        </div>
+
+        {/* Bottom: Harmonized Compact Countdown */}
+        <div>
+          <div className="flex items-center justify-center gap-1.5 mb-3.5">
+            <Clock className="w-3.5 h-3.5 text-[var(--gold-accent)]" />
+            <p className="font-sans-label text-[9px] tracking-[0.24em] uppercase text-[var(--ink-muted)]">
+              Countdown to the Ceremony
+            </p>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2">
+            {units.map((u) => (
+              <div
+                key={u.label}
+                className="bg-[var(--paper-parchment-70)] border border-[var(--gold-border-mid)] py-3 px-1 text-center"
+              >
+                <div className="font-serif-display text-2xl sm:text-3xl font-medium text-[var(--ute-blue)] leading-none tabular-nums">
+                  {u.value}
+                </div>
+                <div className="mt-1.5 font-sans-label text-[8px] sm:text-[9px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
+                  {u.label}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-3.5 text-center font-serif-body italic text-xs sm:text-sm text-[var(--ink-muted)]">
+            Counting down the moments until we gather in celebration.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -416,6 +492,13 @@ function HostLinkToolbar({
 export default function App() {
   const [routeState, setRouteState] = useState(() => parseGuestFromLocation());
   const [useGeneralFallback, setUseGeneralFallback] = useState(false);
+  const [isOpened, setIsOpened] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('opened') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [toolbarOpen, setToolbarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
   const showHostToolbar = useMemo(() => shouldShowToolbar(), []);
@@ -482,6 +565,18 @@ export default function App() {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleOpenInvitation = useCallback((targetSectionId = null) => {
+    setIsOpened(true);
+    if (targetSectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetSectionId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
@@ -602,8 +697,73 @@ export default function App() {
           attemptedSlug={routeState.slug}
           onContinueGeneral={() => setUseGeneralFallback(true)}
         />
+      ) : !isOpened ? (
+        /* ====================================================================
+         * COVER GATE (ORIGINAL HERO PROMOTED TO FULL-SCREEN COVER PAGE)
+         * ==================================================================== */
+        <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-8 py-10 sm:py-14 paper-grain">
+          <div className="w-full max-w-4xl bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-2 sm:p-3 shadow-sm">
+            <div className="border border-[var(--gold-border-soft)] px-6 py-12 sm:px-16 sm:py-16 text-center relative">
+              <span className="hidden sm:block absolute top-3 left-3 w-4 h-4 border-t border-l border-[var(--ute-blue-border)]" />
+              <span className="hidden sm:block absolute top-3 right-3 w-4 h-4 border-t border-r border-[var(--ute-blue-border)]" />
+              <span className="hidden sm:block absolute bottom-3 left-3 w-4 h-4 border-b border-l border-[var(--ute-blue-border)]" />
+              <span className="hidden sm:block absolute bottom-3 right-3 w-4 h-4 border-b border-r border-[var(--ute-blue-border)]" />
+
+              <div className="flex justify-center mb-6 reveal-1">
+                <OfficialHcmuteLogo size="lg" surface="light" />
+              </div>
+
+              <p className="reveal-1 font-sans-label text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[var(--ute-regal)] font-medium mb-1">
+                {BRAND_ASSETS.university.englishName}
+              </p>
+              <p className="reveal-1 font-serif-body italic text-sm text-[var(--ink-muted)] mb-5">
+                {BRAND_ASSETS.university.vietnameseName}
+              </p>
+
+              <h1 className="reveal-2 font-serif-display text-4xl sm:text-6xl md:text-7xl font-medium text-[var(--ink-primary)] tracking-tight leading-[1.08]">
+                Graduation Invitation
+              </h1>
+
+              <p className="reveal-2 mt-2.5 font-sans-label text-[11px] sm:text-xs tracking-[0.32em] uppercase text-[var(--ute-blue)] font-semibold">
+                Class of {GRADUATION_CONFIG.graduationClass} • {GRADUATION_CONFIG.major}
+              </p>
+
+              <p className="reveal-2 mt-4 font-serif-display italic text-xl sm:text-2xl text-[var(--gold-accent)]">
+                An Invitation to Celebrate
+              </p>
+
+              <EditorialDivider />
+
+              <div className="reveal-3 max-w-2xl mx-auto mt-6">
+                <p className="font-serif-display text-2xl sm:text-4xl text-[var(--ute-blue)] font-medium mb-3">
+                  {resolvedGuest.salutation}
+                </p>
+                <p className="font-serif-body text-[var(--ink-muted)] text-lg sm:text-xl leading-relaxed">
+                  {GROUP_TEMPLATES[resolvedGuest.group].heroOpening}
+                </p>
+              </div>
+
+              <div className="reveal-4 mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleOpenInvitation()}
+                  className="px-9 py-3.5 bg-[var(--ute-blue)] hover:bg-[var(--ute-regal)] text-[var(--paper-ivory)] font-sans-label text-[11px] tracking-[0.24em] uppercase transition-colors"
+                >
+                  Open Invitation
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenInvitation('rsvp')}
+                  className="px-7 py-3.5 border border-[var(--gold-border-strong)] hover:border-[var(--ute-blue)] text-[var(--ink-primary)] hover:text-[var(--ute-blue)] font-sans-label text-[11px] tracking-[0.2em] uppercase transition-colors"
+                >
+                  RSVP &amp; Wishes
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       ) : (
-        <>
+        <div className="reveal-1">
           {/* ================================================================
            * TOP NAVIGATION BAR
            * ================================================================ */}
@@ -625,7 +785,6 @@ export default function App() {
                 aria-label="Invitation sections"
               >
                 {[
-                  { id: 'profile', label: 'Profile' },
                   { id: 'letter', label: 'Letter' },
                   { id: 'ceremony', label: 'Ceremony' },
                   { id: 'location', label: 'Location' },
@@ -659,216 +818,13 @@ export default function App() {
           </header>
 
           {/* ================================================================
-           * SECTION 1: LANDING / HERO
-           * ================================================================ */}
-          <section className="relative min-h-[calc(100vh-4.25rem)] flex items-center justify-center px-4 sm:px-8 py-12 sm:py-16 paper-grain">
-            <div className="w-full max-w-4xl bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-2 sm:p-3 shadow-sm">
-              <div className="border border-[var(--gold-border-soft)] px-6 py-12 sm:px-16 sm:py-16 text-center relative">
-                <span className="hidden sm:block absolute top-3 left-3 w-4 h-4 border-t border-l border-[var(--ute-blue-border)]" />
-                <span className="hidden sm:block absolute top-3 right-3 w-4 h-4 border-t border-r border-[var(--ute-blue-border)]" />
-                <span className="hidden sm:block absolute bottom-3 left-3 w-4 h-4 border-b border-l border-[var(--ute-blue-border)]" />
-                <span className="hidden sm:block absolute bottom-3 right-3 w-4 h-4 border-b border-r border-[var(--ute-blue-border)]" />
-
-                <div className="flex justify-center mb-6 reveal-1">
-                  <OfficialHcmuteLogo size="lg" surface="light" />
-                </div>
-
-                <p className="reveal-1 font-sans-label text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[var(--ute-regal)] font-medium mb-1">
-                  {BRAND_ASSETS.university.englishName}
-                </p>
-                <p className="reveal-1 font-serif-body italic text-sm text-[var(--ink-muted)] mb-5">
-                  {BRAND_ASSETS.university.vietnameseName}
-                </p>
-
-                <h1 className="reveal-2 font-serif-display text-4xl sm:text-6xl md:text-7xl font-medium text-[var(--ink-primary)] tracking-tight leading-[1.08]">
-                  Graduation Invitation
-                </h1>
-
-                <p className="reveal-2 mt-2.5 font-sans-label text-[11px] sm:text-xs tracking-[0.32em] uppercase text-[var(--ute-blue)] font-semibold">
-                  Class of {GRADUATION_CONFIG.graduationClass} • {GRADUATION_CONFIG.major}
-                </p>
-
-                <p className="reveal-2 mt-4 font-serif-display italic text-xl sm:text-2xl text-[var(--gold-accent)]">
-                  An Invitation to Celebrate
-                </p>
-
-                <EditorialDivider />
-
-                <div className="reveal-3 max-w-2xl mx-auto mt-6">
-                  <p className="font-serif-display text-2xl sm:text-4xl text-[var(--ute-blue)] font-medium mb-3">
-                    {resolvedGuest.salutation}
-                  </p>
-                  <p className="font-serif-body text-[var(--ink-muted)] text-lg sm:text-xl leading-relaxed">
-                    {GROUP_TEMPLATES[resolvedGuest.group].heroOpening}
-                  </p>
-                </div>
-
-                <div className="reveal-4 mt-10 flex flex-col items-center gap-5">
-                  <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleScrollTo('profile')}
-                      className="px-9 py-3.5 bg-[var(--ute-blue)] hover:bg-[var(--ute-regal)] text-[var(--paper-ivory)] font-sans-label text-[11px] tracking-[0.24em] uppercase transition-colors"
-                    >
-                      Open Invitation
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleScrollTo('rsvp')}
-                      className="px-7 py-3.5 border border-[var(--gold-border-strong)] hover:border-[var(--ute-blue)] text-[var(--ink-primary)] hover:text-[var(--ute-blue)] font-sans-label text-[11px] tracking-[0.2em] uppercase transition-colors"
-                    >
-                      RSVP &amp; Wishes
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleScrollTo('profile')}
-                    aria-label="Scroll to invitation details"
-                    className="inline-flex items-center gap-2 text-[var(--ink-muted)] hover:text-[var(--ute-blue)] font-sans-label text-[9px] tracking-[0.22em] uppercase transition-colors"
-                  >
-                    <span>Scroll to Explore</span>
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ================================================================
-           * SECTION 2: PERSONAL GRADUATION PROFILE
+           * SECTION 1: PERSONALIZED INVITATION MESSAGE (PROMOTED TO HERO)
            * ================================================================ */}
           <section
-            id="profile"
-            className="bg-[var(--paper-parchment)] border-y border-[var(--gold-border-soft)] py-20 sm:py-28 px-4 sm:px-8"
+            id="letter"
+            className="relative min-h-[calc(100vh-4.25rem)] flex items-center justify-center px-4 sm:px-8 py-12 sm:py-16 paper-grain"
           >
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-14">
-                <p className="font-sans-label text-[10px] tracking-[0.26em] uppercase text-[var(--gold-accent)] mb-2">
-                  The Graduate
-                </p>
-                <h2 className="font-serif-display text-3xl sm:text-5xl text-[var(--ink-primary)] font-medium">
-                  Academic Profile
-                </h2>
-                <EditorialDivider />
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-                <div className="lg:col-span-5 space-y-6">
-                  {/* Primary Portrait Frame */}
-                  <div className="bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-2.5 shadow-sm">
-                    {GRADUATION_CONFIG.portraitPhotoUrl ? (
-                      <div className="border border-[var(--gold-border-soft)] aspect-[4/5] overflow-hidden">
-                        <img
-                          src={GRADUATION_CONFIG.portraitPhotoUrl}
-                          alt={`Graduation portrait of ${GRADUATION_CONFIG.graduateName}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="border border-[var(--gold-border-soft)] aspect-[4/5] archival-grid flex flex-col items-center justify-center p-6 text-center bg-[var(--paper-ivory-85)]">
-                        <div className="w-12 h-12 border border-[var(--gold-border-mid)] flex items-center justify-center mb-4 bg-[var(--paper-ivory)]">
-                          <Camera className="w-5 h-5 text-[var(--ute-blue)]" />
-                        </div>
-                        <p className="font-serif-display italic text-xl text-[var(--ink-primary)] mb-1">
-                          Archival Portrait
-                        </p>
-                        <p className="font-sans-label text-[10px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
-                          Personal Graduation Photo
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Secondary Campus Memory Frame */}
-                  <div className="bg-[var(--paper-ivory)] border border-[var(--gold-border-mid)] p-2">
-                    {GRADUATION_CONFIG.campusPhotoUrl ? (
-                      <div className="border border-[var(--gold-border-soft)] aspect-[16/9] overflow-hidden">
-                        <img
-                          src={GRADUATION_CONFIG.campusPhotoUrl}
-                          alt="HCM-UTE Campus Memory"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ) : (
-                      <div className="border border-[var(--gold-border-soft)] aspect-[16/9] archival-grid flex items-center justify-center gap-3 px-4 text-center bg-[var(--paper-ivory-85)]">
-                        <ImageIcon className="w-4 h-4 text-[var(--gold-accent)] shrink-0" />
-                        <p className="font-sans-label text-[10px] tracking-[0.18em] uppercase text-[var(--ink-muted)]">
-                          HCM-UTE Campus Memory
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-7 bg-[var(--paper-ivory)] border border-[var(--gold-border-mid)] p-7 sm:p-12">
-                  <div className="flex items-center gap-2.5 mb-6">
-                    <BookOpen className="w-4 h-4 text-[var(--ute-blue)]" />
-                    <span className="font-sans-label text-[10px] tracking-[0.24em] uppercase text-[var(--ute-blue)] font-semibold">
-                      Candidate for Graduation
-                    </span>
-                  </div>
-
-                  <h3 className="font-serif-display text-3xl sm:text-4xl text-[var(--ink-primary)] font-medium mb-6">
-                    {GRADUATION_CONFIG.graduateName}
-                  </h3>
-
-                  <dl className="divide-y divide-[var(--gold-border-subtle)] border-y border-[var(--gold-border-soft)] mb-8">
-                    {[
-                      {
-                        term: 'University',
-                        value: GRADUATION_CONFIG.university,
-                        sub: BRAND_ASSETS.university.vietnameseName,
-                      },
-                      { term: 'Major', value: GRADUATION_CONFIG.major },
-                      {
-                        term: 'Graduation Class',
-                        value: `Class of ${GRADUATION_CONFIG.graduationClass}`,
-                      },
-                    ].map((row) => (
-                      <div
-                        key={row.term}
-                        className="py-4 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4"
-                      >
-                        <dt className="font-sans-label text-[10px] tracking-[0.2em] uppercase text-[var(--ink-muted)] pt-1">
-                          {row.term}
-                        </dt>
-                        <dd className="sm:col-span-2 font-serif-body text-lg text-[var(--ink-primary)]">
-                          <div>{row.value}</div>
-                          {row.sub && (
-                            <div className="text-sm italic text-[var(--ink-muted)] mt-0.5">
-                              {row.sub}
-                            </div>
-                          )}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="space-y-4 font-serif-body text-lg text-[var(--ink-muted)] leading-relaxed">
-                    <p>
-                      Four years in Information Technology at{' '}
-                      {BRAND_ASSETS.university.shortName} have been a defining
-                      chapter of curiosity, resilience, and growth—from
-                      foundational algorithms and late-night software builds to
-                      collaborating with inspiring mentors and peers.
-                    </p>
-                    <p>
-                      More than a degree, this milestone represents the people
-                      who stood beside me, encouraged my ambitions, and shaped
-                      the person I am stepping forward as today.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ================================================================
-           * SECTION 3: PERSONALIZED INVITATION MESSAGE
-           * ================================================================ */}
-          <section id="letter" className="py-20 sm:py-28 px-4 sm:px-8 paper-grain">
-            <div className="max-w-3xl mx-auto bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-2 sm:p-3 shadow-sm">
+            <div className="w-full max-w-4xl mx-auto bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-2 sm:p-3 shadow-sm">
               <div className="relative border border-[var(--gold-border-soft)] px-6 py-12 sm:px-16 sm:py-16 overflow-hidden">
                 <div
                   className="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.04]"
@@ -920,13 +876,13 @@ export default function App() {
           </section>
 
           {/* ================================================================
-           * SECTION 4: EVENT INFORMATION & COUNTDOWN
+           * SECTION 2: EVENT INFORMATION, CALENDAR & COUNTDOWN
            * ================================================================ */}
           <section
             id="ceremony"
             className="bg-[var(--paper-parchment)] border-y border-[var(--gold-border-soft)] py-20 sm:py-28 px-4 sm:px-8"
           >
-            <div className="max-w-4xl mx-auto">
+            <div className="max-w-5xl mx-auto">
               <div className="text-center mb-12">
                 <p className="font-sans-label text-[10px] tracking-[0.26em] uppercase text-[var(--gold-accent)] mb-2">
                   Ceremony Details
@@ -937,49 +893,62 @@ export default function App() {
                 <EditorialDivider />
               </div>
 
-              <div className="bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-6 sm:p-12 shadow-sm">
-                <dl className="divide-y divide-[var(--gold-border-soft)] border-y border-[var(--gold-border-mid)]">
-                  {[
-                    { label: 'Event', value: 'Graduation Ceremony' },
-                    { label: 'Date', value: GRADUATION_CONFIG.ceremonyDate },
-                    { label: 'Time', value: GRADUATION_CONFIG.ceremonyTime },
-                    { label: 'Venue', value: GRADUATION_CONFIG.ceremonyVenue },
-                    { label: 'Address', value: GRADUATION_CONFIG.ceremonyAddress },
-                  ].map((item) => (
-                    <div
-                      key={item.label}
-                      className="py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-6 items-baseline"
-                    >
-                      <dt className="sm:col-span-3 font-sans-label text-[10px] tracking-[0.22em] uppercase text-[var(--ute-blue)] font-semibold">
-                        {item.label}
-                      </dt>
-                      <dd className="sm:col-span-9 font-serif-body text-lg sm:text-xl text-[var(--ink-primary)]">
-                        {item.value}
-                      </dd>
+              <div className="bg-[var(--paper-ivory)] border border-[var(--gold-border-strong)] p-6 sm:p-10 shadow-sm">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+                  {/* Left Column: Structured Harvard Editorial Schedule + Action Buttons */}
+                  <div className="lg:col-span-6 flex flex-col justify-between">
+                    <div>
+                      <p className="font-sans-label text-[10px] tracking-[0.24em] uppercase text-[var(--gold-accent)] mb-4">
+                        Order of the Day
+                      </p>
+                      <dl className="divide-y divide-[var(--gold-border-soft)] border-y border-[var(--gold-border-mid)]">
+                        {[
+                          { label: 'Event', value: 'Graduation Ceremony' },
+                          { label: 'Date', value: GRADUATION_CONFIG.ceremonyDate },
+                          { label: 'Time', value: GRADUATION_CONFIG.ceremonyTime },
+                          { label: 'Venue', value: GRADUATION_CONFIG.ceremonyVenue },
+                          { label: 'Address', value: GRADUATION_CONFIG.ceremonyAddress },
+                        ].map((item) => (
+                          <div
+                            key={item.label}
+                            className="py-4 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline"
+                          >
+                            <dt className="sm:col-span-4 font-sans-label text-[10px] tracking-[0.22em] uppercase text-[var(--ute-blue)] font-semibold">
+                              {item.label}
+                            </dt>
+                            <dd className="sm:col-span-8 font-serif-body text-lg text-[var(--ink-primary)] leading-snug">
+                              {item.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
                     </div>
-                  ))}
-                </dl>
 
-                <CountdownBlock targetIsoDate={GRADUATION_CONFIG.targetIsoDate} />
+                    <div className="mt-7 flex flex-col sm:flex-row gap-3">
+                      <button
+                        type="button"
+                        onClick={handleCalendarClick}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-[var(--ute-blue)] hover:bg-[var(--ute-regal)] text-[var(--paper-ivory)] font-sans-label text-[10px] tracking-[0.2em] uppercase transition-colors"
+                      >
+                        <Calendar className="w-4 h-4 shrink-0" />
+                        <span>Add to Calendar</span>
+                      </button>
 
-                <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    onClick={handleCalendarClick}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[var(--ute-blue)] hover:bg-[var(--ute-regal)] text-[var(--paper-ivory)] font-sans-label text-[11px] tracking-[0.2em] uppercase transition-colors"
-                  >
-                    <Calendar className="w-4 h-4" />
-                    <span>Add to Google Calendar</span>
-                  </button>
+                      <button
+                        type="button"
+                        onClick={handleMapsClick}
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 border border-[var(--gold-border-strong)] hover:border-[var(--ute-blue)] text-[var(--ink-primary)] hover:text-[var(--ute-blue)] font-sans-label text-[10px] tracking-[0.2em] uppercase transition-colors"
+                      >
+                        <MapPin className="w-4 h-4 text-[var(--ute-blue)] shrink-0" />
+                        <span>Open in Maps</span>
+                      </button>
+                    </div>
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={handleMapsClick}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 border border-[var(--gold-border-strong)] hover:border-[var(--ute-blue)] text-[var(--ink-primary)] hover:text-[var(--ute-blue)] font-sans-label text-[11px] tracking-[0.2em] uppercase transition-colors"
-                  >
-                    <MapPin className="w-4 h-4 text-[var(--ute-blue)]" />
-                    <span>Open in Google Maps</span>
-                  </button>
+                  {/* Right Column: Unified Archival Calendar + Countdown Plate */}
+                  <div className="lg:col-span-6">
+                    <CeremonyDatePlate targetIsoDate={GRADUATION_CONFIG.targetIsoDate} />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1143,7 +1112,7 @@ export default function App() {
               </div>
             </div>
           </footer>
-        </>
+        </div>
       )}
 
       {/* Host Link Switcher (visible in local dev or when ?demo=1 is added to URL) */}
