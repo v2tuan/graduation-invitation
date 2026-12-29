@@ -86,11 +86,11 @@ export const GROUP_TEMPLATES = {
   friends: {
     label: 'For Friends',
     heroOpening:
-      'After years of shared memories, late-night conversations, and unforgettable moments, I would love for you to be there as we celebrate this next chapter.',
+      'From our high school days to the paths we walk today, I would love for you to be there as I celebrate this special milestone.',
     paragraphs: [
-      'Looking back on my time at university, the milestones that matter most are not just the lines of code written or the exams completed, but the friendships that made the entire journey meaningful.',
-      'Thank you for the laughter, the encouragement during stressful deadlines, and the constant reminder to enjoy the process along the way. Reaching graduation day feels infinitely more special knowing I can share it with the people who walked alongside me.',
-      'I would be thrilled to have you join me at the ceremony, take a few timeless photos together, and celebrate the end of one chapter and the beginning of the next.',
+      'Even though our paths branched out after high school, the memories we shared back then and the friendship we have kept over the years remain some of the things I treasure most.',
+      'As I officially graduate in Information Technology from Ho Chi Minh City University of Technology and Engineering (HCM-UTE), reaching this milestone feels infinitely more meaningful knowing I can share it with the friends who have known me since our school days.',
+      'I would be thrilled to have you join me at the ceremony, catch up, take a few timeless photos together, and celebrate the start of this next chapter.',
     ],
     signOff: 'Warmly and with appreciation,',
   },
@@ -150,35 +150,40 @@ export const GUESTS = {
     displayName: 'Thu Nguyen Truong',
     salutation: 'Dear Thu Nguyen Truong,',
     group: 'friends',
-    postscript: 'P.S. Coffee and celebration photos afterward are definitely on me!',
+    postscript:
+      'P.S. Can’t wait to catch up and capture a few great photos together after the ceremony!',
   },
   'van-thanh-nguyen': {
     slug: 'van-thanh-nguyen',
     displayName: 'Van Thanh Nguyen',
     salutation: 'Dear Van Thanh Nguyen,',
     group: 'friends',
-    postscript: 'P.S. Coffee and celebration photos afterward are definitely on me!',
+    postscript:
+      'P.S. Can’t wait to catch up and capture a few great photos together after the ceremony!',
   },
   'anh-thi-vuong': {
     slug: 'anh-thi-vuong',
     displayName: 'Anh Thi Vuong',
     salutation: 'Dear Anh Thi Vuong,',
     group: 'friends',
-    postscript: 'P.S. Coffee and celebration photos afterward are definitely on me!',
+    postscript:
+      'P.S. Can’t wait to catch up and capture a few great photos together after the ceremony!',
   },
   'kha-hieu-vuong': {
     slug: 'kha-hieu-vuong',
     displayName: 'Kha Hieu Vuong',
     salutation: 'Dear Kha Hieu Vuong,',
     group: 'friends',
-    postscript: 'P.S. Coffee and celebration photos afterward are definitely on me!',
+    postscript:
+      'P.S. Can’t wait to catch up and capture a few great photos together after the ceremony!',
   },
   'anh-duy': {
     slug: 'anh-duy',
     displayName: 'Anh Duy',
     salutation: 'Dear Anh Duy,',
     group: 'friends',
-    postscript: 'P.S. Coffee and celebration photos afterward are definitely on me!',
+    postscript:
+      'P.S. Can’t wait to catch up and capture a few great photos together after the ceremony!',
   },
 
   // Colleagues
