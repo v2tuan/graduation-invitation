@@ -29,7 +29,7 @@ export const GRADUATION_CONFIG = {
   ceremonyDate: 'Saturday, January 9, 2027',
   ceremonyTime: '07:00 AM — 11:00 AM (GMT+7)',
   ceremonyVenue: 'Ho Chi Minh City University of Technology and Engineering (HCM-UTE)',
-  ceremonyAddress: 'Trường Đại học Công nghệ Kỹ thuật Thành phố Hồ Chí Minh (HCM-UTE)',
+  ceremonyAddress: '01 Vo Van Ngan Street, Linh Chieu Ward, Thu Duc City, Ho Chi Minh City',
   googleMapsUrl: 'https://maps.app.goo.gl/pUtUH4GihpQ5QXx77',
   googleMapsEmbedUrl:
     'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3918.485467534978!2d106.77191309999999!3d10.8506324!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752763f23816ab%3A0x282f711441b6916f!2sHCMC%20University%20of%20Technology%20and%20Engineering!5e0!3m2!1sen!2s!4v1798571877420!5m2!1sen!2s',

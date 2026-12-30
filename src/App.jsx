@@ -793,11 +793,8 @@ export default function App() {
                 <OfficialHcmuteLogo size="lg" surface="light" />
               </div>
 
-              <p className="reveal-1 font-sans-label text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[var(--ute-regal)] font-medium mb-1">
+              <p className="reveal-1 font-sans-label text-[10px] sm:text-[11px] tracking-[0.24em] uppercase text-[var(--ute-regal)] font-medium mb-5">
                 {BRAND_ASSETS.university.englishName}
-              </p>
-              <p className="reveal-1 font-serif-body italic text-sm text-[var(--ink-muted)] mb-5">
-                {BRAND_ASSETS.university.vietnameseName}
               </p>
 
               <h1 className="reveal-2 font-serif-display text-4xl sm:text-6xl md:text-7xl font-medium text-[var(--ink-primary)] tracking-tight leading-[1.08]">
@@ -1171,29 +1168,11 @@ export default function App() {
                   {GRADUATION_CONFIG.universityShort}
                 </p>
 
-                <div className="mt-10 pt-8 border-t border-white/15 flex flex-col items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyText(
-                        personalShareUrl,
-                        `Personal invitation link copied for ${resolvedGuest.displayName}`
-                      )
-                    }
-                    className="inline-flex items-center gap-2.5 px-7 py-3 bg-[var(--paper-ivory)] hover:bg-[var(--paper-parchment)] text-[var(--ute-navy)] font-sans-label text-[10px] sm:text-[11px] tracking-[0.2em] uppercase transition-colors"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Copy Personal Invitation Link</span>
-                  </button>
-                  <p className="font-serif-body text-sm text-[var(--paper-parchment-75)]">
-                    Ready to share via Zalo, Messenger, or Email
+                {GRADUATION_CONFIG.bgMusicCredit && (
+                  <p className="mt-10 pt-6 border-t border-white/15 font-sans-label text-[9px] tracking-[0.08em] text-white/50">
+                    {GRADUATION_CONFIG.bgMusicCredit}
                   </p>
-                  {GRADUATION_CONFIG.bgMusicCredit && (
-                    <p className="mt-2 font-sans-label text-[9px] tracking-[0.08em] text-white/50">
-                      {GRADUATION_CONFIG.bgMusicCredit}
-                    </p>
-                  )}
-                </div>
+                )}
               </div>
             </div>
           </footer>
