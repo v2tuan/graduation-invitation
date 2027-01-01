@@ -48,7 +48,9 @@ function saveLocalWish(entry) {
 
 export default function RsvpAndGuestbook({ guest, onNotify, EditorialDivider }) {
   const defaultName =
-    guest && guest.slug !== 'general' ? guest.displayName : '';
+    guest && guest.slug !== 'general' && !guest.isGroupInvite
+      ? guest.displayName
+      : '';
 
   const [name, setName] = useState(defaultName);
   const [attendance, setAttendance] = useState('attending');
@@ -66,7 +68,11 @@ export default function RsvpAndGuestbook({ guest, onNotify, EditorialDivider }) 
 
   // Keep pre-filled name synced when switching guest slug
   useEffect(() => {
-    setName(guest && guest.slug !== 'general' ? guest.displayName : '');
+    setName(
+      guest && guest.slug !== 'general' && !guest.isGroupInvite
+        ? guest.displayName
+        : ''
+    );
     setSubmitted(false);
   }, [guest]);
 

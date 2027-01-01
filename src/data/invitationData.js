@@ -100,6 +100,17 @@ export const GROUP_TEMPLATES = {
     ],
     signOff: 'Warmly and with appreciation,',
   },
+  teammates: {
+    label: 'For University Friends & Teammates',
+    heroOpening:
+      'From late-night projects in class to unforgettable matches on the pitch, I would love to have the whole squad there to celebrate this milestone together.',
+    paragraphs: [
+      'Looking back on my years at Ho Chi Minh City University of Technology and Engineering (HCM-UTE), the best memories were never just inside the classroom—they were built with all of you, from surviving deadlines together to fighting side by side on the football pitch.',
+      'Whether we were celebrating a great goal, laughing after exhausting matches, or pushing each other through tough semesters, having you as both university friends and teammates made this entire journey truly unforgettable.',
+      'As I officially graduate with the Class of 2026, it would not feel complete without the whole team there. Come join me on campus toward the end of the ceremony so we can catch up, celebrate, and capture a legendary team photo together!',
+    ],
+    signOff: 'With gratitude and team spirit,',
+  },
   teachers: {
     label: 'For Faculty & Mentors',
     heroOpening:
@@ -190,6 +201,17 @@ export const GUESTS = {
     group: 'friends',
     postscript:
       'P.S. Can’t wait to catch up and capture a few great photos together after the ceremony!',
+  },
+
+  // University Friends & Football Teammates (Group Invitation)
+  teammates: {
+    slug: 'teammates',
+    displayName: 'University Friends & Teammates',
+    salutation: 'Dear University Friends & Teammates,',
+    group: 'teammates',
+    isGroupInvite: true,
+    postscript:
+      'P.S. Bring the squad spirit—we definitely need a full team photo on campus after the ceremony!',
   },
 
   // Colleagues
